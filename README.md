@@ -1,0 +1,80 @@
+# KeySound
+
+**KeySound** is a native Windows desktop application that lets you assign custom sounds and individual volume levels to every physical key on your keyboard, with low-latency global playback across all applications.
+
+Built with **C# / .NET 8**, **WPF**, and **NAudio**.
+
+---
+
+## Features
+
+- **Full-Size Interactive ANSI Keyboard**
+  - Complete 104-key layout including function row (`Esc`, `F1`–`F12`), number row, QWERTY rows, modifiers (distinguishing Left/Right Shift, Ctrl, Alt, Win), navigation cluster, arrow keys, and numeric keypad (`NumLock`, `NumpadEnter`, etc.).
+  - Click any key to view or edit its sound and volume; physically pressed keys highlight live.
+- **Individual Sound & Volume Control**
+  - Assign different sounds to individual keys or reuse the same sound across multiple keys.
+  - Adjust **Per-Key Volume** (`0–100%`) alongside **Master Volume** (`0–100%`).
+  - Mute specific keys (`None (Silent)`) or set a profile fallback sound for unassigned keys.
+- **Sound Library**
+  - Includes 6 built-in starter sounds (*Soft Click*, *Mechanical Tap*, *Deep Thock*, *Glass Ping*, *Typewriter Return*, *Delete Click*).
+  - Import external audio files (`.wav`, `.mp3`, `.m4a`, `.wma`, `.aac`, `.aiff`) via file picker or drag-and-drop.
+  - Preview, search, assign to selected key, apply to all keys, or remove imported sounds.
+- **Low-Latency Audio & Global Detection**
+  - Pre-decodes and resamples cached clips to `44.1 kHz` stereo IEEE float for glitch-free overlapping playback via event-driven WASAPI (`NAudio`).
+  - Non-blocking native Win32 low-level keyboard hook (`WH_KEYBOARD_LL`) works globally across Chrome, VS Code, Notepad, Discord, games, and other apps without delaying typing.
+  - Handles audio output device selection and automatic recovery when default playback devices change.
+- **Profiles & Windows Integration**
+  - Create, activate, rename, duplicate, delete, import, and export keyboard profiles (`.json`).
+  - System tray icon with quick mute/enable toggle, customizable global hotkey (default `Ctrl + Alt + K`), optional key-repeat filtering, and optional **Start with Windows** integration.
+
+---
+
+## Privacy
+
+KeySound processes key events strictly in memory to resolve physical key IDs and trigger assigned audio clips. It **never** logs typed text, stores keystroke histories, or sends data over the network.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Windows 10 or Windows 11
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (for building from source)
+
+### Run from Source
+
+```powershell
+dotnet run --project KeySound.csproj
+```
+
+### Build & Test
+
+```powershell
+dotnet build KeySound.sln -c Release
+dotnet test KeySound.sln
+```
+
+### Publish Standalone Executable
+
+```powershell
+dotnet publish KeySound.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish\win-x64
+```
+
+---
+
+## Project Structure
+
+```text
+KeySound/
+├── App.xaml / App.xaml.cs          # Application theme resources & startup wiring
+├── MainWindow.xaml / .cs           # Navigation shell, header status & tray integration
+├── AudioPlayback.cs                # WASAPI mixer, device switching & cached sound playback
+├── KeyboardListener.cs             # WH_KEYBOARD_LL global hook & repeat/modifier tracker
+├── Models/                         # Settings, SoundItem, KeyboardProfile & 104-key KeyCatalog
+├── Services/                       # Controller, SoundLibrary, Profile, Settings & Tray services
+├── Views/                          # Dashboard, Keyboard, Sounds, Profiles, Settings & About UI
+└── tests/KeySound.Tests/           # xUnit tests for key mapping, persistence, profiles & audio
+```
+
+User settings, imported sound files, and profiles are stored locally in `%LocalAppData%\KeySound`.
