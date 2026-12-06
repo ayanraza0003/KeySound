@@ -1,0 +1,133 @@
+<UserControl x:Class="KeySound.Views.SoundsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource TextBrush}"
+             AllowDrop="True"
+             Drop="UserControl_Drop"
+             DragOver="UserControl_DragOver">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Search & Import Bar -->
+        <Border Background="{StaticResource PanelBackground}"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,0,0,18">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="SEARCH SOUND LIBRARY" Foreground="{StaticResource MutedTextBrush}" FontSize="10.5" FontWeight="Bold" Margin="0,0,0,6" />
+                    <TextBox x:Name="SearchBox"
+                             Style="{StaticResource DarkTextBoxStyle}"
+                             TextChanged="SearchBox_TextChanged"
+                             ToolTip="Filter sounds by name or file name" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,10,0">
+                    <TextBlock x:Name="SelectedKeyHintText" Text="Selected Key: A" Foreground="{StaticResource MutedTextBrush}" FontSize="11.5" Margin="0,0,0,6" HorizontalAlignment="Right" />
+                    <Button Content="+  Add Sound" Style="{StaticResource PrimaryButtonStyle}" Click="AddSound_Click" />
+                </StackPanel>
+
+                <Button Grid.Column="2"
+                        Content="Open Folder"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        VerticalAlignment="Bottom"
+                        Click="OpenSoundsFolder_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Sound Collection List -->
+        <Border Grid.Row="1"
+                Background="{StaticResource PanelBackground}"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="18">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Margin="10,0,10,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="1.5*" />
+                        <ColumnDefinition Width="90" />
+                        <ColumnDefinition Width="290" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="SOUND NAME" Foreground="{StaticResource MutedTextBrush}" FontSize="11" FontWeight="Bold" />
+                    <TextBlock Grid.Column="1" Text="AUDIO FILE" Foreground="{StaticResource MutedTextBrush}" FontSize="11" FontWeight="Bold" />
+                    <TextBlock Grid.Column="2" Text="DURATION" Foreground="{StaticResource MutedTextBrush}" FontSize="11" FontWeight="Bold" />
+                    <TextBlock Grid.Column="3" Text="ACTIONS" Foreground="{StaticResource MutedTextBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                </Grid>
+
+                <ListBox x:Name="SoundsList"
+                         Grid.Row="1"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Foreground="{StaticResource TextBrush}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="12,10" />
+                            <Setter Property="Margin" Value="0,3" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="#202532" BorderBrush="#2A3142" BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#272D3D" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="1.5*" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="290" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding OriginLabel}" Foreground="#7B859C" FontSize="11.5" Margin="0,2,0,0" />
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="1" Text="{Binding FileName}" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0" />
+                                <TextBlock Grid.Column="2" Text="{Binding DurationDisplay}" Foreground="#A895FF" FontWeight="SemiBold" VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="▶ Preview" Tag="{Binding Id}" Click="Preview_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" Margin="0,0,6,0" />
+                                    <Button Content="Assign Key" Tag="{Binding Id}" Click="AssignToSelected_Click" Style="{StaticResource PrimaryButtonStyle}" Padding="10,6" Margin="0,0,6,0" />
+                                    <Button Content="Set All" Tag="{Binding Id}" Click="SetAllKeys_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" Margin="0,0,6,0" ToolTip="Set as default for all keys in active profile" />
+                                    <Button Content="✕" Tag="{Binding Id}" Click="Remove_Click" Style="{StaticResource DangerButtonStyle}" Padding="9,6" IsEnabled="{Binding CanDelete}" ToolTip="Remove imported sound" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

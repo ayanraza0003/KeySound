@@ -1,0 +1,56 @@
+<UserControl x:Class="KeySound.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource TextBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+            <Border Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="26" Margin="0,0,0,18">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Border Width="44" Height="44" CornerRadius="10" Background="#7C5CFF" Margin="0,0,14,0">
+                            <TextBlock Text="K" FontSize="24" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="KeySound" FontSize="24" FontWeight="Bold" />
+                            <TextBlock Text="Version 1.0.0 • Native Windows Desktop Audio Studio (.NET 8 + WPF + NAudio)" Foreground="{StaticResource MutedTextBrush}" FontSize="12.5" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="KeySound lets you assign custom sounds and individual volumes to every physical key on your Windows keyboard, with low-latency global playback across all applications." Foreground="#C5CCE0" FontSize="13.5" TextWrapping="Wrap" LineHeight="21" />
+                </StackPanel>
+            </Border>
+
+            <UniformGrid Columns="2" Margin="0,0,0,18">
+                <Border Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,9,0">
+                    <StackPanel>
+                        <TextBlock Text="ARCHITECTURE" Foreground="{StaticResource MutedTextBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,10" />
+                        <TextBlock Text="• Native Win32 WH_KEYBOARD_LL non-blocking hook" Foreground="#D2D8E8" Margin="0,0,0,6" />
+                        <TextBlock Text="• Pre-decoded 44.1 kHz stereo float PCM sound cache" Foreground="#D2D8E8" Margin="0,0,0,6" />
+                        <TextBlock Text="• Event-driven WASAPI shared-mode audio mixer (NAudio)" Foreground="#D2D8E8" Margin="0,0,0,6" />
+                        <TextBlock Text="• Atomic JSON persistence for profiles &amp; sound library" Foreground="#D2D8E8" />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="9,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="PRIVACY &amp; SAFETY" Foreground="{StaticResource MutedTextBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,10" />
+                        <TextBlock Text="KeySound listens to key events strictly to resolve physical key IDs and trigger your assigned audio clips. It never logs typed text, never stores keystroke histories, and never sends data over the network." Foreground="#D2D8E8" TextWrapping="Wrap" LineHeight="20" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="USER DATA DIRECTORY" Foreground="{StaticResource MutedTextBrush}" FontSize="11" FontWeight="Bold" />
+                        <TextBlock x:Name="DataDirText" Foreground="#D2D8E8" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Open Folder" Style="{StaticResource SecondaryButtonStyle}" Click="OpenFolder_Click" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
