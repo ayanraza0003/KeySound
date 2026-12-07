@@ -35,13 +35,15 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
     private VoiceCounter _voiceCounter = new();
     private WasapiOut? _output;
     private string? _selectedDeviceId;
+    private bool _playbackActive = true;
     private long _droppedRequests;
     private bool _disposed;
 
-    public LowLatencyKeyboardAudio(Func<string, string?> pathResolver, string? outputDeviceId = null)
+    public LowLatencyKeyboardAudio(Func<string, string?> pathResolver, string? outputDeviceId = null, bool startActive = true)
     {
         _pathResolver = pathResolver;
         _selectedDeviceId = string.IsNullOrWhiteSpace(outputDeviceId) ? null : outputDeviceId;
+        _playbackActive = startActive;
         _mixer = new MixingSampleProvider(TargetFormat) { ReadFully = true };
 
         try
@@ -55,11 +57,20 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
             // Device notifications are optional; playback still works if registration fails.
         }
 
-        InitializeOutput(_selectedDeviceId);
+        if (_playbackActive)
+        {
+            InitializeOutput(_selectedDeviceId);
+        }
+        else
+        {
+            ActiveDeviceName = ResolveDefaultDeviceName();
+        }
+
         _worker = Task.Run(PlayQueuedSoundsAsync);
     }
 
     public bool IsAvailable { get; private set; }
+    public bool IsPlaybackActive => Volatile.Read(ref _playbackActive);
     public string ActiveDeviceName { get; private set; } = "System Default";
     public string? LastError { get; private set; }
     public long DroppedRequests => Interlocked.Read(ref _droppedRequests);
@@ -106,13 +117,42 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
         return devices;
     }
 
+    public void SetPlaybackActive(bool active)
+    {
+        lock (_outputLock)
+        {
+            if (_playbackActive == active)
+            {
+                return;
+            }
+
+            _playbackActive = active;
+            if (!active)
+            {
+                // Drain queued requests and stop WASAPI stream completely so audio hardware can sleep.
+                while (_playRequests.Reader.TryRead(out _)) { }
+                DisposeOutputOnly();
+                LastError = null;
+            }
+            else
+            {
+                InitializeOutput(_selectedDeviceId);
+            }
+        }
+
+        AudioStateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public void SetOutputDevice(string? deviceId)
     {
         var normalized = string.IsNullOrWhiteSpace(deviceId) ? null : deviceId;
         lock (_outputLock)
         {
             _selectedDeviceId = normalized;
-            InitializeOutput(_selectedDeviceId);
+            if (_playbackActive)
+            {
+                InitializeOutput(_selectedDeviceId);
+            }
         }
 
         AudioStateChanged?.Invoke(this, EventArgs.Empty);
@@ -139,7 +179,7 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
     // Safe to call from the keyboard-hook callback path: never blocks on I/O or audio device locks.
     public void RequestPlay(string soundId, float gain)
     {
-        if (_disposed || string.IsNullOrWhiteSpace(soundId) || gain <= 0.001f)
+        if (_disposed || !Volatile.Read(ref _playbackActive) || string.IsNullOrWhiteSpace(soundId) || gain <= 0.001f)
         {
             return;
         }
@@ -238,7 +278,7 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
 
             lock (_outputLock)
             {
-                if (!_disposed)
+                if (!_disposed && _playbackActive)
                 {
                     InitializeOutput(_selectedDeviceId);
                 }
@@ -265,7 +305,7 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
 
             lock (_outputLock)
             {
-                if (!_disposed)
+                if (!_disposed && _playbackActive)
                 {
                     InitializeOutput(_selectedDeviceId);
                 }
@@ -301,6 +341,11 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
 
                 lock (_outputLock)
                 {
+                    if (!_playbackActive)
+                    {
+                        continue;
+                    }
+
                     if (!IsAvailable)
                     {
                         InitializeOutput(_selectedDeviceId);

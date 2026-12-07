@@ -50,19 +50,30 @@ public partial class DashboardView : UserControl
             ProfileCombo.ItemsSource = _controller.Profiles.ToList();
             ProfileCombo.SelectedItem = _controller.Profiles.FirstOrDefault(p => p.Id == _controller.ActiveProfile.Id);
 
-            ListenerStatusText.Text = _controller.IsListenerActive
-                ? "Active (Global Low-Level Hook)"
-                : $"Unavailable: {_controller.ListenerError ?? "Not started"}";
-            ListenerStatusText.Foreground = new SolidColorBrush(_controller.IsListenerActive
-                ? Color.FromRgb(77, 225, 139)
-                : Color.FromRgb(255, 178, 80));
+            if (!enabled)
+            {
+                ListenerStatusText.Text = "Paused (Hook Uninstalled while Muted)";
+                ListenerStatusText.Foreground = new SolidColorBrush(Color.FromRgb(255, 178, 80));
 
-            AudioStatusText.Text = _controller.IsAudioAvailable
-                ? "Ready (WASAPI Event-Driven Mixer)"
-                : $"Unavailable: {_controller.AudioError ?? "No output device"}";
-            AudioStatusText.Foreground = new SolidColorBrush(_controller.IsAudioAvailable
-                ? Color.FromRgb(77, 225, 139)
-                : Color.FromRgb(255, 178, 80));
+                AudioStatusText.Text = "Idle (Audio Stream Stopped while Muted)";
+                AudioStatusText.Foreground = new SolidColorBrush(Color.FromRgb(255, 178, 80));
+            }
+            else
+            {
+                ListenerStatusText.Text = _controller.IsListenerActive
+                    ? "Active (Global Low-Level Hook)"
+                    : $"Unavailable: {_controller.ListenerError ?? "Not started"}";
+                ListenerStatusText.Foreground = new SolidColorBrush(_controller.IsListenerActive
+                    ? Color.FromRgb(77, 225, 139)
+                    : Color.FromRgb(255, 178, 80));
+
+                AudioStatusText.Text = _controller.IsAudioAvailable
+                    ? "Ready (WASAPI Event-Driven Mixer)"
+                    : $"Unavailable: {_controller.AudioError ?? "No output device"}";
+                AudioStatusText.Foreground = new SolidColorBrush(_controller.IsAudioAvailable
+                    ? Color.FromRgb(77, 225, 139)
+                    : Color.FromRgb(255, 178, 80));
+            }
             AudioDeviceText.Text = _controller.AudioDeviceName;
         }
         finally

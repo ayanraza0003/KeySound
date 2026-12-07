@@ -141,7 +141,14 @@ public partial class MainWindow : Window
             ? System.Windows.Media.Brushes.White
             : new SolidColorBrush(Color.FromRgb(255, 178, 80));
 
-        if (!_controller.IsListenerActive)
+        if (!enabled)
+        {
+            ListenerIndicator.Text = "Muted • Hook Off";
+            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(255, 178, 80));
+            StatusBadge.Background = new SolidColorBrush(Color.FromRgb(52, 42, 24));
+            StatusBadge.ToolTip = "Sounds are muted. Keyboard hook and audio stream are stopped to save battery.";
+        }
+        else if (!_controller.IsListenerActive)
         {
             ListenerIndicator.Text = "Listener Unavailable";
             StatusDot.Fill = new SolidColorBrush(Color.FromRgb(255, 178, 80));
@@ -154,13 +161,6 @@ public partial class MainWindow : Window
             StatusDot.Fill = new SolidColorBrush(Color.FromRgb(255, 178, 80));
             StatusBadge.Background = new SolidColorBrush(Color.FromRgb(56, 40, 22));
             StatusBadge.ToolTip = _controller.AudioError;
-        }
-        else if (!enabled)
-        {
-            ListenerIndicator.Text = "Muted";
-            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(255, 178, 80));
-            StatusBadge.Background = new SolidColorBrush(Color.FromRgb(52, 42, 24));
-            StatusBadge.ToolTip = "Press your global hotkey or click Sounds: MUTED to re-enable.";
         }
         else
         {

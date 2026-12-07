@@ -208,6 +208,32 @@ public sealed class ServicesAndAudioTests : IDisposable
     }
 
     [Fact]
+    public void DefaultSettings_DoNotSilentlyStayInTrayOrAutoStart()
+    {
+        var defaults = new AppSettings();
+        Assert.False(defaults.CloseToTray);
+        Assert.False(defaults.MinimizeToTray);
+        Assert.False(defaults.StartWithWindows);
+    }
+
+    [Fact]
+    public void KeyboardListener_UnhooksWhenMuted_AndRehooksWhenUnmuted()
+    {
+        var hotkey = new HotkeyBinding { Ctrl = true, Alt = true, VirtualKey = 0x4B };
+        using var listener = new KeyboardListener();
+        listener.Start(hookActive: true, wakeHotkey: hotkey);
+        Assert.True(listener.IsActive);
+
+        listener.SetListeningMode(hookActive: false, wakeHotkey: hotkey);
+        SpinWait.SpinUntil(() => !listener.IsActive, TimeSpan.FromSeconds(2));
+        Assert.False(listener.IsActive);
+
+        listener.SetListeningMode(hookActive: true, wakeHotkey: hotkey);
+        SpinWait.SpinUntil(() => listener.IsActive, TimeSpan.FromSeconds(2));
+        Assert.True(listener.IsActive);
+    }
+
+    [Fact]
     public void ComputeGain_ScalesMasterAndPerKeyVolumeCorrectly()
     {
         Assert.Equal(0.32f, KeySoundController.ComputeGain(80, 40), precision: 4);

@@ -55,7 +55,8 @@ public sealed class KeySoundController : IDisposable
         {
             var audio = new LowLatencyKeyboardAudio(
                 soundId => _soundLibrary.ResolveSoundPath(soundId),
-                Settings.OutputDeviceId);
+                Settings.OutputDeviceId,
+                startActive: Settings.GlobalEnabled);
             audio.AudioStateChanged += (_, _) => StateChanged?.Invoke(this, EventArgs.Empty);
             _audio = audio;
             PreloadActiveProfileSounds();
@@ -72,7 +73,8 @@ public sealed class KeySoundController : IDisposable
             var listener = new KeyboardListener();
             listener.KeyDown += OnGlobalKeyDown;
             listener.KeyUp += OnGlobalKeyUp;
-            listener.Start();
+            listener.WakeHotkeyPressed += OnWakeHotkeyPressed;
+            listener.Start(Settings.GlobalEnabled, Settings.ToggleHotkey);
             _listener = listener;
             ListenerError = null;
         }
@@ -82,6 +84,14 @@ public sealed class KeySoundController : IDisposable
         }
 
         StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnWakeHotkeyPressed(object? sender, EventArgs e)
+    {
+        if (!Settings.GlobalEnabled)
+        {
+            SetGlobalEnabled(true);
+        }
     }
 
     public void PreloadActiveProfileSounds()
@@ -207,6 +217,8 @@ public sealed class KeySoundController : IDisposable
     {
         Settings.GlobalEnabled = enabled;
         _settingsService.Save(Settings);
+        _audio?.SetPlaybackActive(enabled);
+        _listener?.SetListeningMode(enabled, Settings.ToggleHotkey);
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -405,6 +417,8 @@ public sealed class KeySoundController : IDisposable
             _audio?.SetOutputDevice(Settings.OutputDeviceId);
         }
 
+        _audio?.SetPlaybackActive(Settings.GlobalEnabled);
+        _listener?.SetListeningMode(Settings.GlobalEnabled, Settings.ToggleHotkey);
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -415,6 +429,8 @@ public sealed class KeySoundController : IDisposable
         Settings.ActiveProfileId = activeProfileId;
         _settingsService.Save(Settings);
         _audio?.SetOutputDevice(Settings.OutputDeviceId);
+        _audio?.SetPlaybackActive(Settings.GlobalEnabled);
+        _listener?.SetListeningMode(Settings.GlobalEnabled, Settings.ToggleHotkey);
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -430,6 +446,7 @@ public sealed class KeySoundController : IDisposable
         {
             _listener.KeyDown -= OnGlobalKeyDown;
             _listener.KeyUp -= OnGlobalKeyUp;
+            _listener.WakeHotkeyPressed -= OnWakeHotkeyPressed;
             _listener.Dispose();
         }
 

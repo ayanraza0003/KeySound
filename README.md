@@ -25,7 +25,8 @@ Built with **C# / .NET 8**, **WPF**, and **NAudio**.
   - Handles audio output device selection and automatic recovery when default playback devices change.
 - **Profiles & Windows Integration**
   - Create, activate, rename, duplicate, delete, import, and export keyboard profiles (`.json`).
-  - System tray icon with quick mute/enable toggle, customizable global hotkey (default `Ctrl + Alt + K`), optional key-repeat filtering, and optional **Start with Windows** integration.
+  - System tray icon with quick mute/enable toggle, customizable global hotkey (default `Ctrl + Alt + K`), optional key-repeat filtering, and optional **Start with Windows** / **Minimize or Close to Tray** integration.
+  - Battery & privacy conscious: closing the window exits cleanly by default, and muting completely unhooks the global keyboard hook and stops the WASAPI audio stream until re-enabled.
 
 ---
 

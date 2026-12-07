@@ -12,7 +12,7 @@
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="KeySound" FontSize="24" FontWeight="Bold" />
-                            <TextBlock Text="Version 1.0.1 • Native Windows Desktop Audio Studio (.NET 8 + WPF + NAudio)" Foreground="{StaticResource MutedTextBrush}" FontSize="12.5" />
+                            <TextBlock Text="Version 1.0.2 • Native Windows Desktop Audio Studio (.NET 8 + WPF + NAudio)" Foreground="{StaticResource MutedTextBrush}" FontSize="12.5" />
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="KeySound lets you assign custom sounds and individual volumes to every physical key on your Windows keyboard, with low-latency global playback across all applications." Foreground="#C5CCE0" FontSize="13.5" TextWrapping="Wrap" LineHeight="21" />

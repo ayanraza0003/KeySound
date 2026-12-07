@@ -13,6 +13,14 @@ internal sealed class KeyboardListener : IDisposable
     private const uint WmSysKeyDown = 0x0104;
     private const uint WmSysKeyUp = 0x0105;
     private const uint WmQuit = 0x0012;
+    private const uint WmHotkey = 0x0312;
+    private const uint WmAppSyncMode = 0x8001;
+    private const int ToggleHotkeyId = 1;
+
+    private const uint ModAlt = 0x0001;
+    private const uint ModControl = 0x0002;
+    private const uint ModShift = 0x0004;
+    private const uint ModNoRepeat = 0x4000;
 
     private readonly LowLevelKeyboardProc _hookProcedure;
     private readonly Channel<RawKeyEvent> _keyEvents = Channel.CreateBounded<RawKeyEvent>(
@@ -24,11 +32,15 @@ internal sealed class KeyboardListener : IDisposable
         });
     private readonly ManualResetEventSlim _started = new();
     private readonly KeyboardEventTracker _tracker = new();
+    private readonly object _modeLock = new();
 
     private Thread? _messageThread;
     private Task? _eventPublisher;
     private IntPtr _hookHandle;
     private uint _hookThreadId;
+    private bool _desiredHookActive = true;
+    private HotkeyBinding? _desiredWakeHotkey;
+    private bool _hotkeyRegistered;
     private Exception? _startupException;
     private long _droppedEvents;
 
@@ -36,15 +48,24 @@ internal sealed class KeyboardListener : IDisposable
 
     public event EventHandler<GlobalKeyEventArgs>? KeyDown;
     public event EventHandler<GlobalKeyEventArgs>? KeyUp;
+    public event EventHandler? WakeHotkeyPressed;
 
     public bool IsActive => _hookHandle != IntPtr.Zero;
+    public bool IsStarted => _messageThread is not null;
     public long DroppedEvents => Interlocked.Read(ref _droppedEvents);
 
-    public void Start()
+    public void Start(bool hookActive = true, HotkeyBinding? wakeHotkey = null)
     {
         if (_messageThread is not null)
         {
+            SetListeningMode(hookActive, wakeHotkey);
             return;
+        }
+
+        lock (_modeLock)
+        {
+            _desiredHookActive = hookActive;
+            _desiredWakeHotkey = wakeHotkey?.Clone();
         }
 
         _eventPublisher = Task.Run(PublishKeyEventsAsync);
@@ -63,20 +84,42 @@ internal sealed class KeyboardListener : IDisposable
         }
     }
 
+    public void SetListeningMode(bool hookActive, HotkeyBinding? wakeHotkey)
+    {
+        lock (_modeLock)
+        {
+            _desiredHookActive = hookActive;
+            _desiredWakeHotkey = wakeHotkey?.Clone();
+        }
+
+        if (_hookThreadId != 0)
+        {
+            PostThreadMessage(_hookThreadId, WmAppSyncMode, UIntPtr.Zero, IntPtr.Zero);
+        }
+    }
+
     private void RunMessageLoop()
     {
         _hookThreadId = GetCurrentThreadId();
         try
         {
-            _hookHandle = SetWindowsHookEx(WhKeyboardLl, _hookProcedure, IntPtr.Zero, 0);
-            if (_hookHandle == IntPtr.Zero)
-            {
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "Unable to install the keyboard hook.");
-            }
-
+            ApplyModeOnMessageThread();
             _started.Set();
+
             while (GetMessage(out var message, IntPtr.Zero, 0, 0) > 0)
             {
+                if (message.MessageId == WmAppSyncMode)
+                {
+                    ApplyModeOnMessageThread();
+                    continue;
+                }
+
+                if (message.MessageId == WmHotkey && message.WParam == (UIntPtr)ToggleHotkeyId)
+                {
+                    WakeHotkeyPressed?.Invoke(this, EventArgs.Empty);
+                    continue;
+                }
+
                 TranslateMessage(in message);
                 DispatchMessage(in message);
             }
@@ -88,13 +131,73 @@ internal sealed class KeyboardListener : IDisposable
         }
         finally
         {
-            if (_hookHandle != IntPtr.Zero)
-            {
-                UnhookWindowsHookEx(_hookHandle);
-                _hookHandle = IntPtr.Zero;
-            }
-
+            UnregisterWakeHotkey();
+            UninstallHook();
             _keyEvents.Writer.TryComplete();
+        }
+    }
+
+    private void ApplyModeOnMessageThread()
+    {
+        bool hookActive;
+        HotkeyBinding? wakeHotkey;
+        lock (_modeLock)
+        {
+            hookActive = _desiredHookActive;
+            wakeHotkey = _desiredWakeHotkey?.Clone();
+        }
+
+        if (hookActive)
+        {
+            UnregisterWakeHotkey();
+            if (_hookHandle == IntPtr.Zero)
+            {
+                _hookHandle = SetWindowsHookEx(WhKeyboardLl, _hookProcedure, IntPtr.Zero, 0);
+                if (_hookHandle == IntPtr.Zero)
+                {
+                    throw new Win32Exception(Marshal.GetLastWin32Error(), "Unable to install the keyboard hook.");
+                }
+            }
+        }
+        else
+        {
+            UninstallHook();
+            _tracker.Reset();
+            RegisterWakeHotkey(wakeHotkey);
+        }
+    }
+
+    private void UninstallHook()
+    {
+        if (_hookHandle != IntPtr.Zero)
+        {
+            UnhookWindowsHookEx(_hookHandle);
+            _hookHandle = IntPtr.Zero;
+        }
+    }
+
+    private void RegisterWakeHotkey(HotkeyBinding? binding)
+    {
+        UnregisterWakeHotkey();
+        if (binding is null || binding.VirtualKey == 0)
+        {
+            return;
+        }
+
+        var modifiers = ModNoRepeat;
+        if (binding.Alt) modifiers |= ModAlt;
+        if (binding.Ctrl) modifiers |= ModControl;
+        if (binding.Shift) modifiers |= ModShift;
+
+        _hotkeyRegistered = RegisterHotKey(IntPtr.Zero, ToggleHotkeyId, modifiers, binding.VirtualKey);
+    }
+
+    private void UnregisterWakeHotkey()
+    {
+        if (_hotkeyRegistered)
+        {
+            UnregisterHotKey(IntPtr.Zero, ToggleHotkeyId);
+            _hotkeyRegistered = false;
         }
     }
 
@@ -219,6 +322,12 @@ internal sealed class KeyboardListener : IDisposable
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool PostThreadMessage(uint threadId, uint message, UIntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(IntPtr windowHandle, int id, uint modifiers, uint virtualKey);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnregisterHotKey(IntPtr windowHandle, int id);
 
     [DllImport("kernel32.dll")]
     private static extern uint GetCurrentThreadId();
