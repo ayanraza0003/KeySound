@@ -167,6 +167,47 @@ public sealed class ServicesAndAudioTests : IDisposable
     }
 
     [Fact]
+    public void MixingSampleProvider_WithCachedSoundSampleProvider_NeverLeaksVoiceCountAcrossManyRapidPlays()
+    {
+        Directory.CreateDirectory(_tempRoot);
+        var wavPath = Path.Combine(_tempRoot, "short-click.wav");
+        CreateTestWav(wavPath, sampleRate: 44_100, channels: 1, samples: 2_866); // ~65ms like Soft Click
+
+        var cached = new CachedSound(wavPath, LowLatencyKeyboardAudio.TargetFormat);
+        var mixer = new NAudio.Wave.SampleProviders.MixingSampleProvider(LowLatencyKeyboardAudio.TargetFormat)
+        {
+            ReadFully = true
+        };
+
+        var activeVoices = 0;
+        var mixBuffer = new float[4096];
+
+        // Play 120 overlapping/rapid sounds (> MaxConcurrentVoices of 48) through MixingSampleProvider.
+        for (var i = 0; i < 120; i++)
+        {
+            Interlocked.Increment(ref activeVoices);
+            mixer.AddMixerInput(new CachedSoundSampleProvider(
+                cached,
+                gain: 0.8f,
+                onCompleted: () => Interlocked.Decrement(ref activeVoices)));
+
+            // Mix one WASAPI-sized chunk every few keystrokes to simulate rapid overlapping typing.
+            if (i % 3 == 0)
+            {
+                mixer.Read(mixBuffer, 0, mixBuffer.Length);
+            }
+        }
+
+        // Drain remaining audio from mixer.
+        for (var drain = 0; drain < 32 && Volatile.Read(ref activeVoices) > 0; drain++)
+        {
+            mixer.Read(mixBuffer, 0, mixBuffer.Length);
+        }
+
+        Assert.Equal(0, Volatile.Read(ref activeVoices));
+    }
+
+    [Fact]
     public void ComputeGain_ScalesMasterAndPerKeyVolumeCorrectly()
     {
         Assert.Equal(0.32f, KeySoundController.ComputeGain(80, 40), precision: 4);

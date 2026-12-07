@@ -32,9 +32,9 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
     private readonly Task _worker;
 
     private MixingSampleProvider _mixer;
+    private VoiceCounter _voiceCounter = new();
     private WasapiOut? _output;
     private string? _selectedDeviceId;
-    private int _activeVoices;
     private long _droppedRequests;
     private bool _disposed;
 
@@ -158,6 +158,7 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
         try
         {
             _mixer = new MixingSampleProvider(TargetFormat) { ReadFully = true };
+            _voiceCounter = new VoiceCounter();
 
             MMDevice? targetDevice = null;
             if (!string.IsNullOrWhiteSpace(deviceId) && _deviceEnumerator is not null)
@@ -291,7 +292,8 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
                     continue;
                 }
 
-                if (Volatile.Read(ref _activeVoices) >= MaxConcurrentVoices)
+                var voiceCounter = _voiceCounter;
+                if (voiceCounter.Count >= MaxConcurrentVoices)
                 {
                     Interlocked.Increment(ref _droppedRequests);
                     continue;
@@ -306,8 +308,23 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
 
                     if (IsAvailable)
                     {
-                        Interlocked.Increment(ref _activeVoices);
-                        _mixer.AddMixerInput(new CachedSoundSampleProvider(cached, command.Gain, OnVoiceCompleted));
+                        var currentCounter = _voiceCounter;
+                        if (currentCounter.Count >= MaxConcurrentVoices)
+                        {
+                            Interlocked.Increment(ref _droppedRequests);
+                            continue;
+                        }
+
+                        currentCounter.Increment();
+                        try
+                        {
+                            _mixer.AddMixerInput(new CachedSoundSampleProvider(cached, command.Gain, currentCounter.Decrement));
+                        }
+                        catch
+                        {
+                            currentCounter.Decrement();
+                            throw;
+                        }
                     }
                 }
             }
@@ -318,7 +335,13 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
         }
     }
 
-    private void OnVoiceCompleted() => Interlocked.Decrement(ref _activeVoices);
+    private sealed class VoiceCounter
+    {
+        private int _count;
+        public int Count => Volatile.Read(ref _count);
+        public void Increment() => Interlocked.Increment(ref _count);
+        public void Decrement() => Interlocked.Decrement(ref _count);
+    }
 
     private CachedSound? ResolveOrLoadSound(string soundId)
     {
@@ -356,7 +379,7 @@ internal sealed class LowLatencyKeyboardAudio : IDisposable
 
         _output.Dispose();
         _output = null;
-        Volatile.Write(ref _activeVoices, 0);
+        _voiceCounter = new VoiceCounter();
     }
 
     public void Dispose()
@@ -492,7 +515,7 @@ internal sealed class CachedSoundSampleProvider : ISampleProvider
     private readonly float _gain;
     private readonly Action? _onCompleted;
     private long _position;
-    private bool _completedNotified;
+    private int _completedNotified;
 
     public CachedSoundSampleProvider(CachedSound sound, float gain = 1.0f, Action? onCompleted = null)
     {
@@ -509,12 +532,7 @@ internal sealed class CachedSoundSampleProvider : ISampleProvider
         var samplesToCopy = (int)Math.Min(availableSamples, count);
         if (samplesToCopy <= 0)
         {
-            if (!_completedNotified)
-            {
-                _completedNotified = true;
-                _onCompleted?.Invoke();
-            }
-
+            NotifyCompletedOnce();
             return 0;
         }
 
@@ -533,6 +551,22 @@ internal sealed class CachedSoundSampleProvider : ISampleProvider
         }
 
         _position += samplesToCopy;
+
+        // MixingSampleProvider removes an input immediately when Read returns fewer than `count`
+        // samples, and does not call Read again to observe 0. Notify on exhaustion too.
+        if (_position >= _sound.AudioData.Length || samplesToCopy < count)
+        {
+            NotifyCompletedOnce();
+        }
+
         return samplesToCopy;
+    }
+
+    private void NotifyCompletedOnce()
+    {
+        if (Interlocked.Exchange(ref _completedNotified, 1) == 0)
+        {
+            _onCompleted?.Invoke();
+        }
     }
 }
