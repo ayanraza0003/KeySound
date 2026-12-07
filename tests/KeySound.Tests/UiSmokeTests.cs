@@ -79,6 +79,49 @@ public sealed class UiSmokeTests : IDisposable
         Assert.Null(threadException);
     }
 
+    [Fact]
+    public void MainWindow_CloseHidesToTrayWhenUnmuted_AndExitsWhenMuted()
+    {
+        Exception? threadException = null;
+
+        var staThread = new Thread(() =>
+        {
+            try
+            {
+                EnsureApplicationResources();
+
+                using var controller = new KeySoundController(new StoragePaths(_tempRoot), enableRegistryIntegration: false);
+                var window = new MainWindow(controller);
+
+                var closedCount = 0;
+                var trayTipCount = 0;
+                window.Closed += (_, _) => closedCount++;
+                window.MinimizedToTray += (_, _) => trayTipCount++;
+
+                // Unmuted + Close(): stays alive in tray (does not close)
+                Assert.True(controller.Settings.GlobalEnabled);
+                window.Close();
+                Assert.Equal(0, closedCount);
+                Assert.Equal(1, trayTipCount);
+
+                // Muted + Close(): closes completely
+                controller.SetGlobalEnabled(false);
+                window.Close();
+                Assert.Equal(1, closedCount);
+            }
+            catch (Exception ex)
+            {
+                threadException = ex;
+            }
+        });
+
+        staThread.SetApartmentState(ApartmentState.STA);
+        staThread.Start();
+        staThread.Join();
+
+        Assert.Null(threadException);
+    }
+
     private static void EnsureApplicationResources()
     {
         if (Application.Current is null)

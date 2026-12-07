@@ -208,10 +208,10 @@ public sealed class ServicesAndAudioTests : IDisposable
     }
 
     [Fact]
-    public void DefaultSettings_DoNotSilentlyStayInTrayOrAutoStart()
+    public void DefaultSettings_EnableCloseToTrayWhenUnmuted_AndDisableAutoStart()
     {
         var defaults = new AppSettings();
-        Assert.False(defaults.CloseToTray);
+        Assert.True(defaults.CloseToTray);
         Assert.False(defaults.MinimizeToTray);
         Assert.False(defaults.StartWithWindows);
     }

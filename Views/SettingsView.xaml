@@ -56,7 +56,7 @@
 
                     <CheckBox x:Name="StartWithWindowsCheck" Content="Start KeySound automatically when Windows starts" Style="{StaticResource DarkCheckBoxStyle}" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" Margin="0,0,0,12" />
                     <CheckBox x:Name="MinimizeToTrayCheck" Content="Minimize window to system tray instead of taskbar" Style="{StaticResource DarkCheckBoxStyle}" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" Margin="0,0,0,12" />
-                    <CheckBox x:Name="CloseToTrayCheck" Content="Keep running in system tray when closing window (otherwise exits)" Style="{StaticResource DarkCheckBoxStyle}" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" Margin="0,0,0,18" />
+                    <CheckBox x:Name="CloseToTrayCheck" Content="Keep running in system tray when closing while unmuted (closing while muted always exits)" Style="{StaticResource DarkCheckBoxStyle}" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" Margin="0,0,0,18" />
 
                     <Separator Background="#2E3547" Margin="0,4,0,18" />
 

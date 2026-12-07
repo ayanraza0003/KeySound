@@ -7,7 +7,7 @@ public sealed class AppSettings
     public string? OutputDeviceId { get; set; }
     public HotkeyBinding ToggleHotkey { get; set; } = new() { Ctrl = true, Alt = true, Shift = false, VirtualKey = 0x4B }; // Ctrl + Alt + K
     public bool MinimizeToTray { get; set; }
-    public bool CloseToTray { get; set; }
+    public bool CloseToTray { get; set; } = true;
     public bool StartWithWindows { get; set; }
     public bool IgnoreKeyRepeat { get; set; } = true;
     public bool FollowKeyPresses { get; set; }

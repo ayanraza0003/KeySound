@@ -228,7 +228,7 @@ public partial class MainWindow : Window
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
-        if (!_allowExit && _controller.Settings.CloseToTray)
+        if (!_allowExit && _controller.Settings.GlobalEnabled && _controller.Settings.CloseToTray)
         {
             e.Cancel = true;
             Hide();

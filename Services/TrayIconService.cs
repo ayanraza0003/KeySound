@@ -75,8 +75,8 @@ internal sealed class TrayIconService : IDisposable
 
         _notifyIcon.ShowBalloonTip(
             1800,
-            "KeySound is running in the background",
-            "Global key sound detection remains active. Double-click the tray icon to reopen.",
+            "KeySound is active in the system tray",
+            "Key sounds continue in the background. Mute before closing (or click Exit here) to quit completely.",
             Forms.ToolTipIcon.Info);
     }
 
