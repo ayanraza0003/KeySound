@@ -329,8 +329,16 @@ public partial class KeyboardView : UserControl
             return;
         }
 
-        KeyVolumeText.Text = $"{e.NewValue:0}%";
-        _controller.SetKeyVolume(_selectedKeyId, e.NewValue);
+        _suppressSliderEvents = true;
+        try
+        {
+            KeyVolumeText.Text = $"{e.NewValue:0}%";
+            _controller.SetKeyVolume(_selectedKeyId, e.NewValue);
+        }
+        finally
+        {
+            _suppressSliderEvents = false;
+        }
     }
 
     private void MasterVolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -340,8 +348,16 @@ public partial class KeyboardView : UserControl
             return;
         }
 
-        MasterVolumeText.Text = $"{e.NewValue:0}%";
-        _controller.SetMasterVolume(e.NewValue);
+        _suppressSliderEvents = true;
+        try
+        {
+            MasterVolumeText.Text = $"{e.NewValue:0}%";
+            _controller.SetMasterVolume(e.NewValue);
+        }
+        finally
+        {
+            _suppressSliderEvents = false;
+        }
     }
 
     private void FollowKeyPressCheck_Changed(object sender, RoutedEventArgs e)

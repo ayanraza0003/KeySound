@@ -114,12 +114,7 @@ public partial class MainWindow : Window
 
     private void RefreshAllViews()
     {
-        RefreshHeaderAndSidebar();
-        _dashboardView.RefreshAll();
-        _keyboardView.RefreshAll();
-        _soundsView.RefreshAll();
-        _profilesView.RefreshAll();
-        _settingsView.RefreshAll();
+        RefreshCurrentPage();
     }
 
     private void RefreshCurrentPage()
@@ -180,7 +175,7 @@ public partial class MainWindow : Window
     {
         if (!Dispatcher.HasShutdownStarted)
         {
-            Dispatcher.BeginInvoke(RefreshAllViews);
+            Dispatcher.BeginInvoke(RefreshCurrentPage);
         }
     }
 

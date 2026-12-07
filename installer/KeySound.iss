@@ -10,6 +10,7 @@
 AppId={{7A9A8B2E-4D1B-4F3C-9C84-3E2B61F82A10}
 AppName=KeySound
 AppVersion={#AppVersion}
+AppMutex=Local\KeySound_SingleInstance_Mutex
 AppPublisher=KeySound
 AppPublisherURL=https://github.com/ayanraza0003/KeySound
 AppSupportURL=https://github.com/ayanraza0003/KeySound
