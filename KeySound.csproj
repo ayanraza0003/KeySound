@@ -12,8 +12,13 @@
     <Version>1.0.0</Version>
     <Product>KeySound</Product>
     <Description>Customizable per-key keyboard sound studio for Windows.</Description>
-    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;artifacts\**</DefaultItemExcludes>
+    <ApplicationIcon>Assets\KeySound.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;artifacts\**;publish\**;installer\**</DefaultItemExcludes>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\KeySound.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="NAudio" Version="2.2.1" />
