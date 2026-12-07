@@ -30,12 +30,29 @@
             <Button Grid.Column="1" Content="+ Import File" Style="{StaticResource SecondaryButtonStyle}" Click="ImportSound_Click" VerticalAlignment="Center" />
         </Grid>
 
-        <TextBox x:Name="SearchBox"
-                 Grid.Row="1"
-                 Style="{StaticResource DarkTextBoxStyle}"
-                 TextChanged="SearchBox_TextChanged"
-                 Margin="0,0,0,12"
-                 ToolTip="Search sounds by name or file name" />
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <TextBox x:Name="SearchBox"
+                     Style="{StaticResource DarkTextBoxStyle}"
+                     TextChanged="SearchBox_TextChanged"
+                     ToolTip="Search sounds by name or file name" />
+            <TextBlock Text="Search sounds by name or file..."
+                       Foreground="#6D778F"
+                       FontSize="13"
+                       Margin="12,0,0,0"
+                       VerticalAlignment="Center"
+                       IsHitTestVisible="False">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
 
         <Border Grid.Row="2" Background="#141821" BorderBrush="#2C3344" BorderThickness="1" CornerRadius="10" Padding="6">
             <ListBox x:Name="SoundsListBox"

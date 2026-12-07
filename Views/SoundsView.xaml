@@ -27,10 +27,29 @@
 
                 <StackPanel Margin="0,0,16,0">
                     <TextBlock Text="SEARCH SOUND LIBRARY" Foreground="{StaticResource MutedTextBrush}" FontSize="10.5" FontWeight="Bold" Margin="0,0,0,6" />
-                    <TextBox x:Name="SearchBox"
-                             Style="{StaticResource DarkTextBoxStyle}"
-                             TextChanged="SearchBox_TextChanged"
-                             ToolTip="Filter sounds by name or file name" />
+                    <Grid>
+                        <TextBox x:Name="SearchBox"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 TextChanged="SearchBox_TextChanged"
+                                 ToolTip="Filter sounds by name or file name" />
+                        <TextBlock Text="Search sounds by name or file..."
+                                   Foreground="#6D778F"
+                                   FontSize="13"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,10,0">

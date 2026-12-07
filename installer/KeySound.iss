@@ -43,7 +43,7 @@ Name: "{group}\{cm:UninstallProgram,KeySound}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\KeySound"; Filename: "{app}\KeySound.exe"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "KeySound"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "KeySound"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\KeySound.exe"; Description: "{cm:LaunchProgram,KeySound}"; Flags: nowait postinstall skipifsilent
