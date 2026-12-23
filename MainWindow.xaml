@@ -10,7 +10,7 @@
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource AppBackground}"
         Foreground="{StaticResource TextBrush}">
-    <Grid>
+    <Grid Background="{StaticResource AppBackground}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="225" />
             <ColumnDefinition Width="*" />

@@ -4,6 +4,8 @@
 
 Built with **C# / .NET 8**, **WPF**, and **NAudio**.
 
+![KeySound — Keyboard Studio](docs/screenshots/keyboard-studio.png)
+
 ---
 
 ## Download (Windows 10 / 11)
@@ -38,6 +40,18 @@ No `.NET` installation is required—download and run directly from the [**Lates
   - Create, activate, rename, duplicate, delete, import, and export keyboard profiles (`.json`).
   - System tray icon with quick mute/enable toggle, customizable global hotkey (default `Ctrl + Alt + K`), optional key-repeat filtering, and optional **Start with Windows** / **Minimize or Close to Tray** integration.
   - Battery & privacy conscious: closing while **unmuted** keeps key sounds running in the tray; closing while **muted** exits completely, and muting immediately unhooks the global keyboard hook and stops the WASAPI audio stream.
+
+---
+
+## Screenshots
+
+| Dashboard | Sound Library |
+| :---: | :---: |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Sound Library](docs/screenshots/sound-library.png) |
+
+| Profiles | Keyboard Studio |
+| :---: | :---: |
+| ![Profiles](docs/screenshots/profiles.png) | ![Keyboard Studio](docs/screenshots/keyboard-studio.png) |
 
 ---
 

@@ -25,7 +25,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="KEYBOARD PROFILES" Foreground="{StaticResource MutedTextBrush}" FontSize="11" FontWeight="Bold" />
-                        <TextBlock Text="Switch configurations or create profiles for Gaming, Office, Mechanical, or Typewriter setups." Foreground="#7B859C" FontSize="12" Margin="0,3,0,0" />
+                        <TextBlock Text="Switch configurations or create profiles for Gaming, Office, Mechanical, or Typewriter setups." Foreground="#7B859C" FontSize="12" TextWrapping="Wrap" Margin="0,3,12,0" />
                     </StackPanel>
                     <Button Grid.Column="1" Content="Import" Style="{StaticResource SecondaryButtonStyle}" Margin="10,0,8,0" Click="ImportProfile_Click" />
                     <Button Grid.Column="2" Content="+ New Profile" Style="{StaticResource PrimaryButtonStyle}" Click="CreateProfile_Click" />
@@ -104,9 +104,14 @@
                 <TextBlock Text="UNASSIGNED KEYS DEFAULT SOUND" Foreground="{StaticResource MutedTextBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,8" />
                 <ComboBox x:Name="FallbackSoundCombo"
                           Style="{StaticResource DarkComboBoxStyle}"
-                          DisplayMemberPath="Label"
                           SelectionChanged="FallbackSoundCombo_SelectionChanged"
-                          Margin="0,0,0,6" />
+                          Margin="0,0,0,6">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextBrush}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
                 <TextBlock Text="Keys without a custom sound will play this fallback sound (or stay silent if None is chosen)." Foreground="#7B859C" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,18" />
 
                 <Separator Background="#2E3547" Margin="0,0,0,18" />
