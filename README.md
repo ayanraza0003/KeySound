@@ -6,6 +6,17 @@ Built with **C# / .NET 8**, **WPF**, and **NAudio**.
 
 ---
 
+## Download (Windows 10 / 11)
+
+No `.NET` installation is required—download and run directly from the [**Latest Release**](https://github.com/ayanraza0003/KeySound/releases/latest):
+
+- **Windows Installer (recommended):** Download **`KeySound-Setup-x.y.z.exe`** from [Latest Releases](https://github.com/ayanraza0003/KeySound/releases/latest) for Start Menu & Desktop shortcuts and clean uninstallation.
+- **Portable (no install):** Download **`KeySound-x.y.z-win-x64-portable.zip`**, extract it, and double-click `KeySound.exe`.
+
+> **Note about Windows SmartScreen:** Because this open-source app is not signed with a paid code-signing certificate, Windows may show *"Windows protected your PC"* on first launch. Click **More info** → **Run anyway** to proceed.
+
+---
+
 ## Features
 
 - **Full-Size Interactive ANSI Keyboard**
@@ -59,10 +70,10 @@ dotnet test KeySound.sln
 ### Publish Standalone Executable & Windows Installer
 
 ```powershell
-.\scripts\build-release.ps1 -Version 1.0.0
+.\scripts\build-release.ps1 -Version 1.0.3
 ```
 
-This runs all tests, publishes a self-contained single-file executable under `publish\win-x64\`, creates a portable `.zip`, and compiles `KeySound-Setup-1.0.0.exe` via Inno Setup 6 (`installer\KeySound.iss`).
+This runs all tests, publishes a self-contained single-file executable under `publish\win-x64\`, creates a portable `.zip`, and compiles `KeySound-Setup-1.0.3.exe` via Inno Setup 6 (`installer\KeySound.iss`).
 
 ---
 
